@@ -15,6 +15,11 @@ dist/
 build/
 *.egg-info/
 
+# Static vendor files recreated by scripts/sync-vendor.mjs
+public/vendor/file-saver/
+public/vendor/fontawesome/
+public/vendor/jspdf/
+
 # IDE
 .vscode/
 .idea/
