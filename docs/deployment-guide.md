@@ -256,8 +256,9 @@ gunzip -c backup-xxx.sql.gz | MYSQL_PWD='<密码>' mysql --default-character-set
 `location ^~ /neo_hardware/` 中加入如下子路径，其他转发头沿用父 `location` 配置。
 
 ```nginx
-location ^~ /neo_hardware/report-audit/external-review/api/jobs/ {
-    proxy_pass http://127.0.0.1:39020/report-audit/external-review/api/jobs/;
+location ~ "^/neo_hardware/report-audit/external-review/api/jobs/[0-9a-f]{32}/files/[0-9]+$" {
+    rewrite ^/neo_hardware(/.*)$ $1 break;
+    proxy_pass http://127.0.0.1:39020;
     client_max_body_size 200m;
 }
 ```
