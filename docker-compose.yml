@@ -79,6 +79,7 @@ services:
       - default
       - report_audit_internal
       - material_match_internal
+      - external_review_internal
     healthcheck:
       test:
         [
@@ -199,6 +200,7 @@ services:
       - default
       - report_audit_internal
       - material_match_internal
+      - external_review_internal
     depends_on:
       htmlsystm:
         condition: service_healthy
@@ -234,3 +236,6 @@ networks:
 
   material_match_internal:
     name: neo-hardware-material-match
+
+  external_review_internal:
+    name: neo-hardware-external-report-review

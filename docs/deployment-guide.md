@@ -249,24 +249,6 @@ gunzip -c backup-xxx.sql.gz | MYSQL_PWD='<密码>' mysql --default-character-set
 先部署本仓库以创建共享网络，再部署报告服务。报告服务迁移和回滚步骤以其仓库
 `docs/neoflow-migration.md` 为准。
 
-硬件 AI 首页 `/neo_hardware/neo/` 设有「对外输出测试报告审批」卡片，直达
-`/neo_hardware/report-audit/external-review/`。该功能由现有 `report-audit-platform`
-子服务运行，也可从「测试报告审核」页顶部进入。任务和复核记录使用 NeoFlowData
-的独立 `report_audit` 库，原件和结果归档至 `prod/report-audit/external-review/`。
-两层 Nginx 仅对该工具的任务文件路径放行 200 MiB 请求。平台侧在已有
-`location ^~ /neo_hardware/` 中加入如下子路径，其他转发头沿用父 `location` 配置。
-
-```nginx
-location ~ "^/neo_hardware/report-audit/external-review/api/jobs/[0-9a-f]{32}/files/[0-9]+$" {
-    rewrite ^/neo_hardware(/.*)$ $1 break;
-    proxy_pass http://127.0.0.1:39020;
-    client_max_body_size 200m;
-}
-```
-
-调整平台代理前后执行 `sudo nginx -t`。报告服务的启用、存储和回退方式见其仓库
-`docs/external-report-review.md`。
-
 ### 5.2 AI BOM 智能选型与校验子服务
 
 - 独立仓库 `Max0314/ai-bom`，服务器目录 `/home/max/apps/ai-bom`。
@@ -278,6 +260,29 @@ location ~ "^/neo_hardware/report-audit/external-review/api/jobs/[0-9a-f]{32}/fi
 - 独立 NeoFlowData MySQL 库/账号 `ai_bom`，OSS 前缀 `prod/material-match/`。
 - 首次按新仓库说明初始化配置；常规更新先 Git 拉取，再 `bash scripts/deploy.sh`。
 - 故障只影响子路径；回滚保留独立数据库和 OSS 文件，不修改报告审核服务。
+
+### 5.3 对外输出测试报告审批子服务
+
+- 独立仓库 `Max0314/external-report-review`，通过独立 Compose 单容器
+  `external-report-review:8000` 运行。宿主机不发布端口。
+- 专用网络 `neo-hardware-external-report-review` 连接 gateway、htmlsystm 和该子服务。
+  会话校验使用门户现有内部接口的 `fresh=1` 方式。
+- 硬件 AI 首页 `/neo_hardware/neo/` 的卡片直达 `/neo_hardware/report-audit/external-review/`。
+  审批页页头的返回链接指向 `/neo_hardware/report-audit/review`，由原 Excel／CQC 服务提供。
+- 沿用 NeoFlowData 的 `report_audit` 专用库、账号及现有数据，OSS 原件和结果继续归档至
+  `prod/report-audit/external-review/`。切换顺序和回退说明见独立仓库的 `README.md`。
+- 两层 Nginx 对审批文件上传路径放行 200 MiB。平台侧在既有
+  `location ^~ /neo_hardware/` 下使用以下子路径，转发头沿用父 `location`。
+
+```nginx
+location ~ "^/neo_hardware/report-audit/external-review/api/jobs/[0-9a-f]{32}/files/[0-9]+$" {
+    rewrite ^/neo_hardware(/.*)$ $1 break;
+    proxy_pass http://127.0.0.1:39020;
+    client_max_body_size 200m;
+}
+```
+
+调整平台侧 Nginx 配置前后执行 `sudo nginx -t`。
 
 ---
 
