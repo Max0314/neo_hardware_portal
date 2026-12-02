@@ -339,6 +339,32 @@ export function HomePage() {
                 <i className="fas fa-chart-line" style={{ color: '#6F95B0', opacity: 0.8 }} />
               </div>
             </a>
+
+            <a
+              href={appUrl('/report-audit/external-review/')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="feature-card"
+              style={{ textDecoration: 'none', color: 'inherit' }}
+            >
+              <div className="icon-wrapper dual-icon" aria-hidden>
+                <i className="fas fa-file-pdf" />
+                <i className="fas fa-clipboard-check" />
+              </div>
+              <div className="card-title">
+                对外输出测试报告审批
+                <span className="ai-tag">ZIP / PDF</span>
+              </div>
+              <div className="card-desc">
+                核对公司信息、产品型号和测试结论，支持原页定位、人工复核和结果导出。
+              </div>
+              <div className="card-action">
+                <div className="action-btn">
+                  <i className="fas fa-arrow-right" />
+                  <span>进入预审</span>
+                </div>
+              </div>
+            </a>
           </div>
 
           {/* 物料数据库：独占一行；左图右名、说明随标题列、右下进入 */}
