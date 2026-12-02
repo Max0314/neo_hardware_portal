@@ -249,6 +249,22 @@ gunzip -c backup-xxx.sql.gz | MYSQL_PWD='<密码>' mysql --default-character-set
 先部署本仓库以创建共享网络，再部署报告服务。报告服务迁移和回滚步骤以其仓库
 `docs/neoflow-migration.md` 为准。
 
+「对外输出测试报告审批」位于 `/neo_hardware/report-audit/external-review/`。报告服务
+启用功能后，在现有「测试报告审核」页顶部显示入口。任务和复核记录使用 NeoFlowData
+的独立 `report_audit` 库，原件和结果归档至 `prod/report-audit/external-review/`。
+两层 Nginx 仅对该工具的任务文件路径放行 200 MiB 请求。平台侧在已有
+`location ^~ /neo_hardware/` 中加入如下子路径，其他转发头沿用父 `location` 配置。
+
+```nginx
+location ^~ /neo_hardware/report-audit/external-review/api/jobs/ {
+    proxy_pass http://127.0.0.1:39020/report-audit/external-review/api/jobs/;
+    client_max_body_size 200m;
+}
+```
+
+调整平台代理前后执行 `sudo nginx -t`。报告服务的启用、存储和回退方式见其仓库
+`docs/external-report-review.md`。
+
 ### 5.2 AI BOM 智能选型与校验子服务
 
 - 独立仓库 `Max0314/ai-bom`，服务器目录 `/home/max/apps/ai-bom`。
